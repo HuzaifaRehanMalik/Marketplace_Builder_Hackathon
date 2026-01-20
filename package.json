@@ -2,13 +2,13 @@
   "name": "e-commers",
   "version": "0.1.0",
   "private": true,
-  "type":"module" ,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "import-data":"node script/importData.js"
+    "import-data": "node script/importData.js"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.4",
@@ -20,7 +20,7 @@
     "clsx": "^2.1.1",
     "dotenv": "^16.4.7",
     "lucide-react": "^0.468.0",
-    "next": "14.2.2",
+    "next": "14.2.35",
     "next-sanity": "^9.8.46",
     "react": "^18",
     "react-dom": "^18",
