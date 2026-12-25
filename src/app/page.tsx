@@ -1,10 +1,12 @@
+import { getProducts } from "@/lib/products";
 import HeroSection from "./components/HeroSection";
-import ProductCard from "./components/ProductCard";
-export default function Home() {
+import ProductGrid from "./components/ProductCard";
+
+export default async function Home() {
   return (
     <main>
       <HeroSection />
-      <ProductCard />
+      <ProductGrid products={await getProducts()} />
     </main>
   );
 }

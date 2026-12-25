@@ -1,21 +1,25 @@
-import Link from "next/link";
-import Image from "next/image";
-import Product from "../components/ProductCard";
+import { getProducts } from "@/lib/products";
+import PageBanner from "../components/PageBanner";
+import ProductGrid from "../components/ProductCard";
 
-export default function Shop() {
-    return (
-        <div>
-            <div className="px-10 py-10">
-                <div className="bg-[url('/Rectangle1.png')] h-[300px] w-full flex justify-center items-center">
-                    <div>
-                        <h1 className="text-4xl text-center font-semibold">Shop</h1>
-                        <h3 className="text-xs font-medium text-center">
-                            <Link href="/">Home</Link> {" > "} Shop
-                        </h3>
-                    </div>
-                </div>
-            </div>
-            <Product />
-        </div>
-    );
+export default async function Shop({ searchParams }: { searchParams: { q?: string | string[] } }) {
+  const q = [searchParams.q ?? ""].flat()[0].trim().slice(0, 100);
+  return (
+    <main>
+      <PageBanner title="Shop" />
+      <form className="flex justify-center gap-2 px-4 pb-10" role="search">
+        <input
+          key={q}
+          type="search"
+          name="q"
+          defaultValue={q}
+          aria-label="Search products"
+          placeholder="Search products"
+          className="border rounded-xl p-2 w-full max-w-md"
+        />
+        <button className="bg-[#B88E2F] text-white font-bold px-6 hover:bg-[#a27924] transition">Search</button>
+      </form>
+      <ProductGrid products={await getProducts(q)} />
+    </main>
+  );
 }

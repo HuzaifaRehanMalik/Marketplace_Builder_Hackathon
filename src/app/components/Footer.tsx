@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function Footer() {
     return (
         <footer className="border-1 border-ye">
-            <div className="flex justify-evenly items-center">
+            <div className="flex flex-wrap justify-evenly items-center gap-8 px-4">
                 <div>
                     <h3 className="text-center font-extrabold text-xl">
                         Funiro.
@@ -44,13 +44,13 @@ export default function Footer() {
                     </h3>
                     <ul className="text-xs text-[#000000] space-y-3">
                         <li>
-                            <Link href="/Payment Options">Payment Options</Link>
+                            <Link href="/Payment-Options">Payment Options</Link>
                         </li>
                         <li>
                             <Link href="/Returns">Returns</Link>
                         </li>
                         <li>
-                            <Link href="/Privacy Policies">Privacy Policies</Link>
+                            <Link href="/Privacy-Policies">Privacy Policies</Link>
                         </li>
                     </ul>
                 </div>
