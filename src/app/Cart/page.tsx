@@ -1,58 +1,72 @@
-import Link from "next/link"
-import Image from "next/image"
-export default function Cart() {
-    return (
-        <div>
-            <div className="px-10 py-10">
-                <div className="bg-[url('/Rectangle1.png')] h-[300px] w-full flex justify-center items-center">
-                    <div>
-                        <h1 className="text-4xl text-center font-semibold">Cart</h1>
-                        <h3 className="text-xs font-medium text-center">
-                            <Link href="/">Home</Link> {" > "} Cart
-                        </h3>
-                    </div>
-                </div>
-                <div className="bg-[#F9F1E7] w-[800px] h-[55px] m-5 flex justify-evenly items-center">
-                    <div className="text-black p-4">Product</div>
-                    <div className="text-black p-4">Price</div>
-                    <div className="text-black p-4">Quantity</div>
-                    <div className="text-black p-4">Subtotal</div>
-                </div>
-                <div className="flex justify-between">
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { Trash2 } from "lucide-react";
+import { finalPrice, formatPrice } from "@/lib/price";
+import { useCart } from "../components/CartProvider";
+import CartStatus from "../components/CartStatus";
+import PageBanner from "../components/PageBanner";
+import Quantity from "../components/Quantity";
 
-                    <div className="flex justify-evenly items-center gap-[60px] m-4 h-[55px] ">
-                        <Image src="/Group 146.png" alt="Sofa" width={100} height={100} />
-                        <h1 className="text-[#9F9F9F]">Asgaard sofa</h1>
-                        <h2 className="text-[#9F9F9F]">Rs. 250,000.00</h2>
-                        <div className="text-[#9F9F9F] border-[1px] border-black p-2 rounded-sx">1</div>
-                        <h2 className="text-[#9F9F9F]">Rs. 250,000.00</h2>
-                        <Image src="/l1.png" alt="Sofa" width={30} height={10} />
-                    </div>
-                    <div className="bg-[#F9F1E7] w-[393px] h-[390px]">
-                        <h1 className="text-[#000000] text-center font-extrabold text-5xl p-4">Cart Totals</h1>
-                        <div className="flex justify-evenly items-center m-10">
-                            <h3 className="text-[#000000]">Subtotal</h3>
-                            <h4 className="text-[#9F9F9F]">Rs. 250,000.00</h4>
-                        </div>
-                        <div className="flex justify-evenly items-center m-10">
-                            <h3 className="text-[#000000]">Total</h3>
-                            <h4 className="text-[#B88E2F]">Rs. 250,000.00</h4>
-                        </div>
-                        <div className="flex justify-center items-center">
-                            <Link href="/Checkout">
-                                <button className="border-[1px] border-black rounded-xl w-[222px] h-[60px]" >Check Out</button>
-                            </Link>
-
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-            <div className="flex justify-center items-center py-10">
-                <Image src="/v-1.png" alt="lable" width={5000} height={500} />
-            </div>
-
+export default function CartPage() {
+  const { items, total, setQty, remove } = useCart();
+  return (
+    <main>
+      <PageBanner title="Cart" />
+      <div className="flex flex-col lg:flex-row justify-between items-start gap-8 px-4 md:px-10">
+        <div className="relative w-full lg:flex-1 overflow-x-auto">
+          <table className="w-full min-w-[600px] text-left">
+            <thead className="bg-[#F9F1E7] h-[55px]">
+              <tr>
+                <th className="font-normal p-4" colSpan={2}>Product</th>
+                <th className="font-normal p-4">Price</th>
+                <th className="font-normal p-4">Quantity</th>
+                <th className="font-normal p-4">Subtotal</th>
+                <th><span className="sr-only">Remove</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => {
+                const price = finalPrice(item.price, item.discount);
+                return (
+                  <tr key={item.id} className="text-[#9F9F9F]">
+                    <td className="p-4">
+                      <Image src={item.imageUrl} alt="" width={100} height={100} className="rounded-lg object-cover w-[100px] h-[100px] bg-[#F9F1E7]" />
+                    </td>
+                    <td className="p-4"><Link href={`/productPage/${item.id}`}>{item.title}</Link></td>
+                    <td className="p-4">{formatPrice(price)}</td>
+                    <td className="p-4 text-black"><Quantity value={item.qty} onChange={(qty) => setQty(item.id, qty)} /></td>
+                    <td className="p-4 text-black">{formatPrice(price * item.qty)}</td>
+                    <td className="p-4">
+                      <button type="button" aria-label={`Remove ${item.title}`} onClick={() => remove(item.id)}>
+                        <Trash2 className="text-[#B88E2F]" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <div className="p-4"><CartStatus /></div>
         </div>
-    )
+        <div className="bg-[#F9F1E7] w-full lg:w-[393px] h-[390px]">
+          <h2 className="text-center font-extrabold text-4xl p-4">Cart Totals</h2>
+          <div className="flex justify-between m-10">
+            <h3>Subtotal</h3>
+            <p className="text-[#9F9F9F]">{formatPrice(total)}</p>
+          </div>
+          <div className="flex justify-between m-10">
+            <h3>Total</h3>
+            <p className="text-xl text-[#B88E2F]">{formatPrice(total)}</p>
+          </div>
+          {items.length > 0 && (
+            <Link href="/Checkout" className="border border-black rounded-xl w-[222px] h-[60px] mx-auto flex justify-center items-center">
+              Check Out
+            </Link>
+          )}
+        </div>
+      </div>
+      <Image src="/v-1.png" alt="High quality, warranty protection, free shipping, 24/7 support" width={5000} height={500} className="py-10" />
+    </main>
+  );
 }

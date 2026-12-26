@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export default function HeroSection() {
   return (
@@ -15,9 +16,9 @@ export default function HeroSection() {
               Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit
               tellus, luctus nec ullamcorper mattis.
             </p>
-            <button className="bg-[#B88E2F] py-3 px-6 text-sm font-bold text-white mt-4 hover:bg-[#a27924] transition">
+            <Link href="/Shop" className="inline-block bg-[#B88E2F] py-3 px-6 text-sm font-bold text-white mt-4 hover:bg-[#a27924] transition">
               BUY NOW
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -27,18 +28,18 @@ export default function HeroSection() {
           Lorem ipsum dolor sit amet, consectetur adipiscing elit.
         </p>
         <div className="flex flex-wrap justify-center items-center gap-8 py-10">
-          <div>
-            <Image src="/Dining.png" alt="Dining Furniture" width={300} height={150} />
+          <Link href="/Shop?q=dining">
+            <Image src="/Dining.png" alt="" width={300} height={150} />
             <h3 className="text-center py-4 font-bold">Dining</h3>
-          </div>
-          <div>
-            <Image src="/Living.png" alt="Living Furniture" width={300} height={150} />
+          </Link>
+          <Link href="/Shop?q=living">
+            <Image src="/Living.png" alt="" width={300} height={150} />
             <h3 className="text-center py-4 font-bold">Living</h3>
-          </div>
-          <div>
-            <Image src="/Bedroom.png" alt="Bedroom Furniture" width={300} height={150} />
+          </Link>
+          <Link href="/Shop?q=bedroom">
+            <Image src="/Bedroom.png" alt="" width={300} height={150} />
             <h3 className="text-center py-4 font-bold">Bedroom</h3>
-          </div>
+          </Link>
         </div>
       </div>
       <h2 className="text-center font-extrabold text-3xl mb-10">Our Products</h2>

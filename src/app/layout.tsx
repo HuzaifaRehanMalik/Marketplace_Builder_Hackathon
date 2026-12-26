@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navebar from "./components/Navebar";
 import Footer from "./components/Footer";
+import CartProvider from "./components/CartProvider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -18,9 +19,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <Navebar/>
-        {children}
-        <Footer/>
+        <CartProvider>
+          <Navebar/>
+          {children}
+          <Footer/>
+        </CartProvider>
         </body>
     </html>
   );

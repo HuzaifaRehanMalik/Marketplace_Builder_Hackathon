@@ -1,141 +1,57 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import { client } from "@/sanityClient";
 import Image from "next/image";
 import Link from "next/link";
+import { finalPrice, formatPrice } from "@/lib/price";
+import type { Product } from "@/lib/products";
+import AddToCart from "./AddToCart";
 
-interface Product {
-  id: string;
-  title: string;
-  price: number;
-  discountPercentage: number;
-  description: string;
-  imageUrl: string;
-  tags: string[];
-}
-
-const ProductCard: React.FC = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [cart, setCart] = useState<Product[]>([]);
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const query = `
-        *[_type == "product"]{
-          "id": _id,
-          title,
-          price,
-          discountPercentage,
-          description,
-          "imageUrl": productImage.asset->url,
-          tags
-        }`;
-        const data = await client.fetch(query);
-        setProducts(data);
-      } catch (error) {
-        console.error("Error fetching products:", error);
-      }
-    };
-    fetchProducts();
-  }, []);
-
-  const addToCart = (product: Product) => {
-    setCart((prevCart) => [...prevCart, product]);
-    alert(`${product.title} added to cart`);
-  };
-
-  const truncateDescription = (desc: string) =>
-    desc.length > 100 ? `${desc.substring(0, 100)}...` : desc;
-
+export default function ProductGrid({ products }: { products: Product[] }) {
+  if (products.length === 0) return <p className="text-center text-[#9F9F9F] py-10">No products found.</p>;
   return (
-    <div className="p-4">
-      <h2 className="text-center text-slate-700 mt-4 mb-4">
-        Products from API Data
-      </h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {products.map((product) => (
-          <Link href={`/productPage/${product.id}`} key={product.id}>
-            <div className="bg-gray-300 shadow-md rounded-lg p-4 hover:shadow-lg transition-shadow duration-300">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 px-4 md:px-10 pb-10">
+      {products.map((product) => (
+        <article key={product.id} className="group flex flex-col bg-[#F4F5F7] hover:shadow-lg transition-shadow duration-300">
+          <Link href={`/productPage/${product.id}`} className="flex-1">
+            <div className="relative h-[300px] overflow-hidden">
               <Image
                 src={product.imageUrl}
-                alt={product.title}
-                width={300}
-                height={300}
-                className="w-full h-48 object-cover rounded-md"
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-300"
               />
-              <div className="mt-4">
-                <h2 className="text-lg font-semibold">{product.title}</h2>
-                <p className="text-slate-800 mt-2 text-sm">
-                  {truncateDescription(product.description)}
-                </p>
-                <div className="flex justify-between items-center mt-4">
-                  <div>
-                    <p className="text-slate-600 font-bold">${product.price}</p>
-                    {product.discountPercentage > 0 && (
-                      <p className="text-green-500 text-sm">
-                        {product.discountPercentage}% OFF
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {product.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-slate-600 text-xs bg-slate-200 px-2 py-1 rounded-full"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <button
-                  className="mt-4 w-full bg-blue-400 text-white py-2 rounded-md hover:bg-blue-500"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    addToCart(product);
-                  }}
+              {(product.discount > 0 || product.isNew) && (
+                <span
+                  className={`absolute top-5 right-5 w-12 h-12 rounded-full flex justify-center items-center text-sm font-medium text-white ${
+                    product.discount > 0 ? "bg-[#E97171]" : "bg-[#2EC1AC]"
+                  }`}
                 >
-                  Add to Cart
-                </button>
+                  {product.discount > 0 ? `-${product.discount}%` : "New"}
+                </span>
+              )}
+            </div>
+            <div className="p-4 pb-0">
+              <h3 className="text-xl font-semibold text-[#3A3A3A]">{product.title}</h3>
+              <p className="text-[#898989] mt-2 text-sm line-clamp-2">{product.description}</p>
+              <p className="mt-3 flex items-center gap-3">
+                <span className="text-lg font-semibold text-[#3A3A3A]">
+                  {formatPrice(finalPrice(product.price, product.discount))}
+                </span>
+                {product.discount > 0 && <s className="text-sm text-[#898989]">{formatPrice(product.price)}</s>}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {product.tags.map((tag) => (
+                  <span key={tag} className="text-xs text-[#B88E2F] bg-[#FFF3E3] px-2 py-1 rounded-full">
+                    {tag.trim()}
+                  </span>
+                ))}
               </div>
             </div>
           </Link>
-        ))}
-      </div>
-
-      <div className="mt-8 bg-slate-100 p-6 rounded-lg shadow-lg">
-        <h2 className="text-lg font-black text-red-400">Cart Summary</h2>
-        {cart.length > 0 ? (
-          <ul className="space-y-2">
-            {cart.map((item, index) => (
-              <li
-                key={index}
-                className="flex justify-between items-center bg-white p-2 rounded-md shadow-sm"
-              >
-                <div>
-                  <p className="text-slate-800 font-medium">{item.title}</p>
-                  <p className="text-slate-500 text-sm">
-                    ${item.price.toFixed(2)}
-                  </p>
-                </div>
-                <Image
-                  src={item.imageUrl}
-                  alt={item.title}
-                  width={50}
-                  height={50}
-                  className="object-cover rounded-md"
-                />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-slate-500 text-center">No items in the cart</p>
-        )}
-      </div>
+          <div className="p-4">
+            <AddToCart id={product.id} />
+          </div>
+        </article>
+      ))}
     </div>
   );
-};
-
-export default ProductCard;
+}
