@@ -7,6 +7,7 @@ export interface User {
   name: string;
   email: string;
   passwordHash: string;
+  resetSentAt?: number;
 }
 
 export interface Order {
@@ -40,6 +41,14 @@ function db() {
 }
 
 export const findUser = (email: string) => db().getDocument<User>(userId(email));
+
+export const findUserById = (id: string) => db().getDocument<User>(id);
+
+export const markResetSent = (id: string) => db().patch(id).set({ resetSentAt: Date.now() }).commit();
+
+/** Fails if the user changed since `rev` was read, so one reset link cannot be used twice at once. */
+export const setPassword = (id: string, rev: string, passwordHash: string) =>
+  db().patch(id).ifRevisionId(rev).set({ passwordHash }).commit();
 
 /** Returns null when the email is already registered. */
 export async function createUser(user: Omit<User, "_id">) {

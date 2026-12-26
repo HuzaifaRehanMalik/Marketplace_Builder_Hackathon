@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hashPassword, readSession, safeNext, signSession, verifyPassword } from "../src/lib/auth.ts";
+import { hashPassword, readSession, resetUserId, safeNext, signReset, signSession, verifyPassword, verifyReset } from "../src/lib/auth.ts";
 import { cartTotal, finalPrice } from "../src/lib/price.ts";
 
 process.env.AUTH_SECRET = "x".repeat(32);
@@ -19,6 +19,19 @@ test("sessions reject tampering and expiry", () => {
   assert.equal(readSession(`${forged}.${token.split(".")[1]}`), null);
   assert.equal(readSession("garbage"), null);
   assert.equal(readSession(signSession(user, Date.now() - 1)), null);
+});
+
+test("reset links expire, work once and cannot be forged", () => {
+  const account = { _id: `user.${"a".repeat(64)}`, passwordHash: "salt:old" };
+  const token = signReset(account, Date.now() + 1000);
+  assert.equal(resetUserId(token), account._id);
+  assert.equal(verifyReset(token, "salt:old"), true);
+  assert.equal(verifyReset(token, "salt:new"), false);
+  assert.equal(verifyReset(signReset(account, Date.now() - 1), "salt:old"), false);
+  const forged = Buffer.from(JSON.stringify({ id: account._id, expiresAt: Date.now() + 9e9 })).toString("base64url");
+  assert.equal(verifyReset(`${forged}.${token.split(".")[1]}`, "salt:old"), false);
+  assert.equal(readSession(token), null);
+  assert.equal(resetUserId("garbage"), null);
 });
 
 test("login redirect stays on this site", () => {

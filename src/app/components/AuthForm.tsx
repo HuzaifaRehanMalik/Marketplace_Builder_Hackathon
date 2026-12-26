@@ -36,6 +36,9 @@ export default function AuthForm({ mode, next }: { mode: "login" | "register"; n
           required
         />
       </div>
+      {isLogin && (
+        <p className="text-right"><Link href="/Forgot-Password" className="text-[#B88E2F]">Forgot password?</Link></p>
+      )}
       {error && <p role="alert" className="text-red-600">{error}</p>}
       <SubmitButton>{isLogin ? "Log In" : "Create Account"}</SubmitButton>
       <p className="text-center text-[#9F9F9F]">

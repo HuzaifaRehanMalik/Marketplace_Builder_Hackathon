@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+const ROOMS = ["Dining", "Living", "Bedroom"];
+
 export default function HeroSection() {
   return (
     <div>
@@ -28,18 +30,20 @@ export default function HeroSection() {
           Lorem ipsum dolor sit amet, consectetur adipiscing elit.
         </p>
         <div className="flex flex-wrap justify-center items-center gap-8 py-10">
-          <Link href="/Shop?q=dining">
-            <Image src="/Dining.png" alt="" width={300} height={150} />
-            <h3 className="text-center py-4 font-bold">Dining</h3>
-          </Link>
-          <Link href="/Shop?q=living">
-            <Image src="/Living.png" alt="" width={300} height={150} />
-            <h3 className="text-center py-4 font-bold">Living</h3>
-          </Link>
-          <Link href="/Shop?q=bedroom">
-            <Image src="/Bedroom.png" alt="" width={300} height={150} />
-            <h3 className="text-center py-4 font-bold">Bedroom</h3>
-          </Link>
+          {ROOMS.map((room) => (
+            <Link key={room} href={`/Shop?q=${room.toLowerCase()}`} className="group">
+              <div className="overflow-hidden rounded-xl transition-shadow duration-300 group-hover:shadow-xl group-focus-visible:shadow-xl">
+                <Image
+                  src={`/${room}.png`}
+                  alt=""
+                  width={300}
+                  height={150}
+                  className="transition-transform duration-500 group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transform-none"
+                />
+              </div>
+              <h3 className="text-center py-4 font-bold transition-colors group-hover:text-[#B88E2F] group-focus-visible:text-[#B88E2F]">{room}</h3>
+            </Link>
+          ))}
         </div>
       </div>
       <h2 className="text-center font-extrabold text-3xl mb-10">Our Products</h2>

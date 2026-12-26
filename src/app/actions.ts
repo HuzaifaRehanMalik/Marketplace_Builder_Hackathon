@@ -1,11 +1,12 @@
 "use server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { hashPassword, safeNext, verifyPassword } from "@/lib/auth";
+import { hashPassword, resetUserId, safeNext, signReset, verifyPassword, verifyReset } from "@/lib/auth";
+import { sendResetEmail } from "@/lib/email";
 import { cartTotal, finalPrice } from "@/lib/price";
 import { getProductsByIds } from "@/lib/products";
 import { getSession, startSession } from "@/lib/session";
-import { createOrder, createUser, findUser } from "@/lib/store";
+import { createOrder, createUser, findUser, findUserById, markResetSent, setPassword } from "@/lib/store";
 
 const UNAVAILABLE = "Something went wrong on our side. Please try again later.";
 
@@ -43,6 +44,46 @@ export async function register(_: string | undefined, form: FormData) {
     return UNAVAILABLE;
   }
   redirect(safeNext(form.get("next")));
+}
+
+const MINUTE = 60 * 1000;
+
+export async function requestPasswordReset(
+  _: { error?: string; sent?: boolean },
+  form: FormData
+): Promise<{ error?: string; sent?: boolean }> {
+  const email = text(form, "email").toLowerCase();
+  if (!email) return { error: "Enter your email address." };
+  try {
+    const user = await findUser(email);
+    // At most one email a minute per account, so nobody can flood an inbox.
+    if (user && Date.now() - (user.resetSentAt ?? 0) > MINUTE) {
+      await sendResetEmail(user.email, signReset(user, Date.now() + 60 * MINUTE));
+      await markResetSent(user._id);
+    }
+  } catch (error) {
+    console.error("Password reset email failed:", error);
+    return { error: UNAVAILABLE };
+  }
+  return { sent: true };
+}
+
+export async function resetPassword(_: string | undefined, form: FormData) {
+  const token = String(form.get("token") ?? "");
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8 || password.length > 200) return "Password must be 8 to 200 characters.";
+  if (password !== form.get("confirm")) return "The passwords do not match.";
+  try {
+    const id = resetUserId(token);
+    const user = id && (await findUserById(id));
+    if (!user || !verifyReset(token, user.passwordHash)) return "This link is invalid or has expired. Request a new one.";
+    await setPassword(user._id, user._rev, await hashPassword(password));
+    cookies().delete("session");
+  } catch (error) {
+    console.error("Password reset failed:", error);
+    return UNAVAILABLE;
+  }
+  redirect("/Login?reset=1");
 }
 
 export async function logout() {
